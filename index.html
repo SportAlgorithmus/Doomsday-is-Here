@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doomsday is Here — Yggdrasil</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cinzel for cinematic metallic titles, Inter for clean UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;800;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Custom base and atmospheric styling */
+        :root {
+            --doom-emerald: #00ff66;
+            --doom-dark: #0b5d2b;
+            --doom-glow: rgba(0, 255, 102, 0.45);
+            --dead-gold: #b8860b;
+            --incursion-red: #dc2626;
+            --obsidian: #030404;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--obsidian);
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            user-select: none;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Cosmic void background with nebulae, dying galaxies & crimson rifts */
+        .cosmic-bg {
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 50% 48%, rgba(11, 93, 43, 0.34) 0%, rgba(7, 26, 17, 0.55) 30%, rgba(3, 5, 5, 0.96) 72%, #010202 100%),
+                radial-gradient(ellipse at 18% 28%, rgba(185, 28, 28, 0.14) 0%, transparent 48%),
+                radial-gradient(ellipse at 82% 72%, rgba(184, 134, 11, 0.12) 0%, transparent 46%),
+                radial-gradient(ellipse at 80% 18%, rgba(0, 255, 102, 0.10) 0%, transparent 42%);
+            z-index: 0;
+        }
+
+        /* Subtle cinematic widescreen vignette & letterbox bars */
+        .vignette-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 3;
+            background:
+                radial-gradient(circle at 50% 50%, transparent 45%, rgba(0, 0, 0, 0.72) 100%),
+                linear-gradient(180deg, rgba(0, 0, 0, 0.75) 0%, transparent 10%, transparent 90%, rgba(0, 0, 0, 0.85) 100%);
+        }
+
+        /* Subtle film grain overlay */
+        .grain-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 2;
+            opacity: 0.045;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Canvas layers */
+        #bg-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            display: block;
+            transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Ultra-cinematic brushed-titanium & emerald metallic title */
+        .doom-title {
+            font-family: 'Cinzel', serif;
+            background: linear-gradient(
+                110deg,
+                #64748b 0%,
+                #f8fafc 22%,
+                #94a3b8 38%,
+                #00ff66 50%,
+                #e2e8f0 64%,
+                #475569 82%,
+                #f1f5f9 100%
+            );
+            background-size: 220% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 0.16em;
+            filter: drop-shadow(0 0 22px rgba(0, 255, 102, 0.38)) drop-shadow(0 10px 24px rgba(0, 0, 0, 0.95));
+            animation: metallicSheen 7s linear infinite;
+        }
+
+        @keyframes metallicSheen {
+            0% { background-position: 0% center; }
+            100% { background-position: 220% center; }
+        }
+
+        /* Interactive Easter Egg Nodes */
+        .relic-node {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            z-index: 15;
+            cursor: pointer;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+            outline: none;
+        }
+
+        .relic-node:hover,
+        .relic-node.active {
+            transform: translate(-50%, -50%) scale(1.22);
+            filter: drop-shadow(0 0 24px rgba(0, 255, 102, 0.9));
+            z-index: 25;
+        }
+
+        .relic-ring {
+            position: absolute;
+            inset: -10px;
+            border-radius: 9999px;
+            border: 1px solid rgba(0, 255, 102, 0.42);
+            animation: ringPing 3s cubic-bezier(0, 0, 0.2, 1) infinite;
+            pointer-events: none;
+        }
+
+        @keyframes ringPing {
+            0% { transform: scale(0.82); opacity: 0.85; }
+            75%, 100% { transform: scale(1.65); opacity: 0; }
+        }
+
+        /* Incursion screen shake */
+        @keyframes incursionShake {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            8% { transform: translate(-11px, -8px) rotate(-0.8deg); }
+            18% { transform: translate(12px, 6px) rotate(0.9deg); }
+            28% { transform: translate(-10px, 9px) rotate(-0.6deg); }
+            38% { transform: translate(9px, -10px) rotate(0.7deg); }
+            50% { transform: translate(-8px, 6px) rotate(-0.4deg); }
+            62% { transform: translate(7px, -6px) rotate(0.4deg); }
+            74% { transform: translate(-5px, 4px) rotate(-0.2deg); }
+            86% { transform: translate(3px, -2px) rotate(0.1deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+
+        .shake-active {
+            animation: incursionShake 0.95s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        /* Emerald & Crimson flash overlay for Incursion */
+        #incursion-flash {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(0, 255, 102, 0.52) 0%, rgba(220, 38, 38, 0.28) 42%, rgba(4, 120, 87, 0.18) 68%, transparent 88%);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 30;
+            transition: opacity 0.22s ease-out;
+        }
+
+        /* Holographic Dossier Modal Panel */
+        #dossier-panel {
+            position: fixed;
+            right: 1.5rem;
+            top: 50%;
+            transform: translateY(-50%) translateX(24px);
+            z-index: 45;
+            width: min(340px, calc(100vw - 2rem));
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+
+        #dossier-panel.open {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(-50%) translateX(0);
+        }
+
+        /* Animated Equalizer Bars for SIENNA SPIRO Widget */
+        .eq-bar {
+            width: 3px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #00ff66, #0b5d2b);
+            height: 6px;
+            transition: height 0.2s ease;
+        }
+
+        .eq-playing .eq-bar:nth-child(1) { animation: eqBounce 0.7s ease-in-out infinite; }
+        .eq-playing .eq-bar:nth-child(2) { animation: eqBounce 0.55s ease-in-out infinite 0.15s; }
+        .eq-playing .eq-bar:nth-child(3) { animation: eqBounce 0.8s ease-in-out infinite 0.3s; }
+        .eq-playing .eq-bar:nth-child(4) { animation: eqBounce 0.62s ease-in-out infinite 0.1s; }
+
+        @keyframes eqBounce {
+            0%, 100% { height: 5px; }
+            50% { height: 18px; }
+        }
+
+        /* Custom sleek buttons */
+        .doom-btn {
+            background: rgba(6, 12, 9, 0.78);
+            border: 1px solid rgba(0, 255, 102, 0.32);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: all 0.28s ease;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.7), inset 0 0 12px rgba(0, 255, 102, 0.08);
+        }
+
+        .doom-btn:hover {
+            background: rgba(0, 255, 102, 0.14);
+            border-color: rgba(0, 255, 102, 0.85);
+            box-shadow: 0 0 24px rgba(0, 255, 102, 0.35), inset 0 0 14px rgba(0, 255, 102, 0.18);
+            transform: translateY(-1px);
+        }
+
+        .doom-btn:active {
+            transform: translateY(1px);
+        }
+    </style>
+</head>
+<body class="relative">
+    <!-- Background Layers -->
+    <div class="cosmic-bg"></div>
+    <canvas id="bg-canvas"></canvas>
+    <div class="grain-overlay"></div>
+    <div class="vignette-overlay"></div>
+    <div id="incursion-flash"></div>
+
+    <!-- Main Viewport Wrapper (receives shake) -->
+    <div id="scene-wrapper" class="relative w-full h-full z-10 flex flex-col justify-between pointer-events-none">
+        
+        <!-- Top Header Title -->
+        <header class="w-full pt-6 sm:pt-9 px-4 text-center flex flex-col items-center">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-emerald-400/35 bg-black/55 backdrop-blur-md mb-2.5 shadow-[0_0_20px_rgba(0,255,102,0.12)]">
+                <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-ping"></span>
+                <span class="text-[10px] sm:text-xs uppercase tracking-[0.3em] text-emerald-300 font-medium">
+                    Multiverso Colapsado • Evento de Incursión Final
+                </span>
+            </div>
+            
+            <h1 class="doom-title text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black uppercase leading-tight">
+                Doomsday is Here
+            </h1>
+            
+            <p class="mt-2 text-[11px] sm:text-xs md:text-sm tracking-[0.26em] uppercase text-slate-300/85 font-light">
+                Yggdrasil Se Desmorona Bajo la Sombra de Doctor Doom
+            </p>
+        </header>
+
+        <!-- Interactive Multiversal Easter Egg Nodes -->
+        <div id="relics-layer" class="fixed inset-0 z-15 pointer-events-none">
+            
+            <!-- Avengers Node (Earth-616) -->
+            <button class="relic-node pointer-events-auto" data-id="avengers" aria-label="Avengers - Tierra-616"
+                style="left: 31%; top: 55%;">
+                <div class="relic-ring"></div>
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-black/80 border border-slate-400/60 flex items-center justify-center shadow-[0_0_20px_rgba(0,0,0,0.9)]">
+                    <svg class="w-7 h-7 sm:w-8 sm:h-8 text-slate-200" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <circle cx="32" cy="32" r="24" stroke-opacity="0.7" stroke-dasharray="16 6 20 4"/>
+                        <path d="M24 46L33 14L40 46M22 36H39" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M27 22L36 30L30 38L39 45" stroke="#00ff66" stroke-width="2"/>
+                    </svg>
+                </div>
+            </button>
+
+            <!-- X-Men Node (Earth-10005) -->
+            <button class="relic-node pointer-events-auto" data-id="xmen" aria-label="X-Men - Tierra-10005"
+                style="left: 69%; top: 53%;">
+                <div class="relic-ring" style="animation-delay: 1s; border-color: rgba(234, 179, 8, 0.55);"></div>
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-black/80 border border-amber-400/50 flex items-center justify-center shadow-[0_0_20px_rgba(0,0,0,0.9)]">
+                    <svg class="w-7 h-7 sm:w-8 sm:h-8 text-amber-200/90" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3">
+                        <circle cx="32" cy="32" r="24" stroke-opacity="0.55" stroke-dasharray="22 8"/>
+                        <circle cx="32" cy="32" r="18" stroke-opacity="0.25" stroke-width="1"/>
+                        <path d="M21 21L43 43M43 21L21 43" stroke-linecap="round"/>
+                        <path d="M32 14L29 29L36 36" stroke="#00ff66" stroke-width="1.8"/>
+                    </svg>
+                </div>
+            </button>
+
+            <!-- Fantastic Four Node (Earth-828) -->
+            <button class="relic-node pointer-events-auto" data-id="f4" aria-label="4 Fantásticos - Tierra-828"
+                style="left: 60%; top: 29%;">
+                <div class="relic-ring" style="animation-delay: 1.8s; border-color: rgba(56, 189, 248, 0.55);"></div>
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-black/80 border border-sky-400/55 flex items-center justify-center shadow-[0_0_20px_rgba(0,0,0,0.9)]">
+                    <svg class="w-7 h-7 sm:w-8 sm:h-8 text-sky-200/90" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3">
+                        <circle cx="32" cy="32" r="24" stroke-opacity="0.6" stroke-dasharray="14 6"/>
+                        <path d="M36 46V18L20 38H42" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M25 25L34 34L29 44" stroke="#00ff66" stroke-width="1.8"/>
+                    </svg>
+                </div>
+            </button>
+
+            <!-- Loki / God of Stories Core Node -->
+            <button class="relic-node pointer-events-auto" data-id="loki" aria-label="Loki - Núcleo del Tiempo"
+                style="left: 50%; top: 61%;">
+                <div class="relic-ring" style="animation-delay: 0.4s; border-color: rgba(0, 255, 102, 0.78);"></div>
+                <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-emerald-950/80 border border-emerald-400/75 flex items-center justify-center shadow-[0_0_30px_rgba(0,255,102,0.45)]">
+                    <svg class="w-8 h-8 sm:w-9 sm:h-9 text-amber-300/95" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M16 44L12 22L24 32L32 14L40 32L52 22L48 44H16Z" stroke-linejoin="round"/>
+                        <path d="M32 14L28 30L36 44" stroke="#00ff66" stroke-width="1.8" stroke-dasharray="3 2"/>
+                    </svg>
+                </div>
+            </button>
+
+        </div>
+
+        <!-- Bottom Cinematic HUD Controls -->
+        <footer class="w-full pb-5 sm:pb-7 px-4 flex flex-col lg:flex-row items-center justify-between gap-3 max-w-7xl mx-auto pointer-events-auto">
+            
+            <!-- Left: Music Player Widget for SIENNA SPIRO - The End Of The World -->
+            <div class="doom-btn rounded-xl px-3.5 py-2 flex items-center gap-3 w-full sm:w-auto justify-between">
+                <div class="flex items-center gap-3">
+                    <button id="music-toggle-btn" class="w-9 h-9 rounded-full bg-emerald-500/20 border border-emerald-400/60 flex items-center justify-center text-emerald-300 hover:bg-emerald-400/30 transition" aria-label="Reproducir o pausar">
+                        <svg id="music-play-icon" class="w-4 h-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                    </button>
+                    <div class="leading-tight">
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] sm:text-xs font-semibold text-white tracking-wide">The End Of The World</span>
+                            <div id="eq-visualizer" class="flex items-end gap-[2px] h-4">
+                                <span class="eq-bar"></span>
+                                <span class="eq-bar"></span>
+                                <span class="eq-bar"></span>
+                                <span class="eq-bar"></span>
+                            </div>
+                        </div>
+                        <span class="text-[10px] text-emerald-300/80 uppercase tracking-[0.18em]">SIENNA SPIRO</span>
+                    </div>
+                </div>
+
+                <a href="https://music.youtube.com/search?q=SIENNA+SPIRO+The+End+Of+The+World" target="_blank" rel="noopener noreferrer"
+                   class="ml-2 px-2.5 py-1 rounded-md bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-400/35 text-[10px] uppercase tracking-wider text-emerald-200 font-medium transition whitespace-nowrap">
+                    Escuchar ↗
+                </a>
+            </div>
+
+            <!-- Right: Ambient Drone & Incursion Buttons -->
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+                <button id="audio-btn" class="doom-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-emerald-200 flex items-center gap-2">
+                    <svg id="audio-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+                        <line x1="23" y1="9" x2="17" y2="15"/>
+                        <line x1="17" y1="9" x2="23" y2="15"/>
+                    </svg>
+                    <span id="audio-label">Pulso Ambiental</span>
+                </button>
+
+                <button id="incursion-btn" class="doom-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white border-emerald-400/80 bg-emerald-950/75 flex items-center gap-2 shadow-[0_0_20px_rgba(0,255,102,0.25)]">
+                    <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                    </svg>
+                    <span>Desatar Incursión</span>
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Holographic Dossier Side Panel (replaces small tooltip for epic lore presentation) -->
+    <aside id="dossier-panel" class="rounded-2xl border border-emerald-400/45 bg-slate-950/88 p-5 shadow-[0_18px_60px_rgba(0,0,0,0.92),0_0_28px_rgba(0,255,102,0.16)]">
+        <div class="flex items-start justify-between gap-2 pb-3 border-b border-emerald-500/20">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span id="dossier-earth" class="text-[10px] font-bold uppercase tracking-[0.24em] text-emerald-400">TIERRA-616</span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
+                </div>
+                <h3 id="dossier-title" class="mt-1 text-base font-bold text-white font-serif tracking-wide">Avengers</h3>
+            </div>
+            <button id="dossier-close" class="w-7 h-7 rounded-full bg-white/5 hover:bg-emerald-500/20 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white transition" aria-label="Cerrar dossier">
+                ✕
+            </button>
+        </div>
+
+        <div class="mt-3.5 space-y-3">
+            <p id="dossier-desc" class="text-xs sm:text-sm text-slate-200/90 leading-relaxed"></p>
+            <div class="rounded-lg bg-black/55 border border-emerald-500/20 p-2.5 flex items-center justify-between text-[11px]">
+                <span class="text-slate-400 uppercase tracking-wider">Estado Temporal</span>
+                <span id="dossier-status" class="font-semibold text-red-400 uppercase tracking-wider">Colapso Crítico</span>
+            </div>
+        </div>
+    </aside>
+
+    <script>
+        (function() {
+            const canvas = document.getElementById('bg-canvas');
+            const ctx = canvas.getContext('2d');
+            const sceneWrapper = document.getElementById('scene-wrapper');
+            const incursionFlash = document.getElementById('incursion-flash');
+            const incursionBtn = document.getElementById('incursion-btn');
+            const audioBtn = document.getElementById('audio-btn');
+            const audioLabel = document.getElementById('audio-label');
+            const audioIcon = document.getElementById('audio-icon');
+
+            // Music widget elements
+            const musicToggleBtn = document.getElementById('music-toggle-btn');
+            const musicPlayIcon = document.getElementById('music-play-icon');
+            const eqVisualizer = document.getElementById('eq-visualizer');
+            let isMusicPlaying = false;
+
+            // Dossier panel elements
+            const dossierPanel = document.getElementById('dossier-panel');
+            const dossierClose = document.getElementById('dossier-close');
+            const dossierEarth = document.getElementById('dossier-earth');
+            const dossierTitle = document.getElementById('dossier-title');
+            const dossierDesc = document.getElementById('dossier-desc');
+            const dossierStatus = document.getElementById('dossier-status');
+
+            let width = window.innerWidth;
+            let height = window.innerHeight;
+            let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            const mouse = { x: width / 2, y: height / 2, active: false };
+            let lastMouseX = width / 2;
+            let lastMouseY = height / 2;
+
+            const ripples = [];
+            const ashParticles = [];
+            const doomSparks = [];
+            const deadThreads = [];
+            const debrisShards = [];
+            const lightningBolts = [];
+
+            let incursionSurge = 0;
+
+            const relicData = {
+                avengers: {
+                    earth: "Tierra-616",
+                    title: "Avengers — Protocolo Caído",
+                    desc: "El escudo fragmentado y los protocolos de Stark y S.H.I.E.L.D. yacen inertes entre la ceniza. La última línea de defensa cayó cuando las líneas temporales colisionaron bajo la voluntad de Doom.",
+                    status: "Estado Desconocido"
+                },
+                xmen: {
+                    earth: "Tierra-10005",
+                    title: "X-Men — Extinción Temporal",
+                    desc: "Los anillos de Cerebro se apagan lentamente entre ramas petrificadas. La insignia mutante irradia sus últimas chispas azules y doradas antes de ser consumida por la incursión.",
+                    status: "Línea Colapsando"
+                },
+                f4: {
+                    earth: "Tierra-828",
+                    title: "4 Fantásticos — Señal de Auxilio",
+                    desc: "En la copa superior del árbol muerto, el emblema del cuatro resplandece en azul cósmico mientras la energía esmeralda de Doctor Doom invade su realidad.",
+                    status: "Incursión Activa"
+                },
+                loki: {
+                    earth: "Núcleo de Yggdrasil",
+                    title: "Loki — Dios de las Historias",
+                    desc: "La silueta del trono en el corazón del árbol titila por última vez. La corona rota sostiene apenas unas pocas hebras doradas antes de que el tiempo entero se quiebre.",
+                    status: "Última Resistencia"
+                }
+            };
+
+            let treeSegments = [];
+            let crackVeins = [];
+
+            function resize() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = width * dpr;
+                canvas.height = height * dpr;
+                canvas.style.width = width + 'px';
+                canvas.style.height = height + 'px';
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                buildDeadYggdrasil();
+            }
+
+            function seededRandom(seed) {
+                const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+                return x - Math.floor(x);
+            }
+
+            function buildDeadYggdrasil() {
+                treeSegments = [];
+                crackVeins = [];
+
+                const cx = width * 0.5;
+                const baseY = height * 0.98;
+                const scale = Math.min(width, height) / 820;
+
+                function addBranch(x, y, len, angle, thickness, depth, maxDepth, seed, isRoot) {
+                    if (depth > maxDepth || len < 5) return;
+
+                    const curve = (seededRandom(seed) - 0.5) * 0.34;
+                    const endX = x + Math.cos(angle + curve * 0.42) * len;
+                    const endY = y + Math.sin(angle + curve * 0.42) * len;
+                    const ctrlX = (x + endX) / 2 + (seededRandom(seed + 1) - 0.5) * len * 0.32;
+                    const ctrlY = (y + endY) / 2 + (seededRandom(seed + 2) - 0.5) * len * 0.18;
+
+                    const isSnapped = depth >= maxDepth - 1 && seededRandom(seed + 9) > 0.55;
+
+                    treeSegments.push({
+                        x1: x, y1: y,
+                        cx: ctrlX, cy: ctrlY,
+                        x2: endX, y2: endY,
+                        thickness,
+                        depth,
+                        isRoot,
+                        isSnapped,
+                        seed
+                    });
+
+                    if (depth <= 4 && seededRandom(seed + 5) > 0.2) {
+                        const r = seededRandom(seed + 17);
+                        crackVeins.push({
+                            x1: x, y1: y,
+                            cx: ctrlX, cy: ctrlY,
+                            x2: endX, y2: endY,
+                            width: Math.max(0.9, thickness * 0.18),
+                            phase: seededRandom(seed + 11) * Math.PI * 2,
+                            colorType: r > 0.82 ? 'crimson' : (r > 0.62 ? 'gold' : 'emerald')
+                        });
+                    }
+
+                    const branches = depth === 0 ? 3 : (depth < 3 ? 2 + (seededRandom(seed + 3) > 0.45 ? 1 : 0) : 2);
+                    for (let i = 0; i < branches; i++) {
+                        const spread = isRoot ? 0.62 : 0.52;
+                        const offset = (i - (branches - 1) / 2) * spread + (seededRandom(seed + i * 7) - 0.5) * 0.26;
+                        const nextLen = len * (0.73 + seededRandom(seed + i * 13) * 0.14);
+                        const nextThick = thickness * 0.65;
+                        addBranch(endX, endY, nextLen, angle + offset, nextThick, depth + 1, maxDepth, seed * 1.7 + i * 3.1 + 1, isRoot);
+                    }
+                }
+
+                // Towering canopy
+                const trunkLen = 205 * scale;
+                const trunkThick = 38 * scale;
+                addBranch(cx, height * 0.69, trunkLen, -Math.PI / 2, trunkThick, 0, 5, 42.1, false);
+                addBranch(cx - 10 * scale, height * 0.63, 155 * scale, -Math.PI / 2 - 0.66, 20 * scale, 1, 5, 19.3, false);
+                addBranch(cx + 10 * scale, height * 0.62, 160 * scale, -Math.PI / 2 + 0.62, 20 * scale, 1, 5, 73.7, false);
+
+                // Central trunk base
+                treeSegments.unshift({
+                    x1: cx, y1: baseY,
+                    cx: cx + (seededRandom(1) - 0.5) * 16 * scale,
+                    cy: height * 0.82,
+                    x2: cx, y2: height * 0.64,
+                    thickness: trunkThick * 1.32,
+                    depth: 0,
+                    isRoot: false,
+                    isSnapped: false,
+                    seed: 1
+                });
+
+                crackVeins.unshift({
+                    x1: cx, y1: baseY,
+                    cx: cx - 6 * scale, cy: height * 0.82,
+                    x2: cx, y2: height * 0.64,
+                    width: Math.max(1.8, trunkThick * 0.2),
+                    phase: 0.5,
+                    colorType: 'emerald'
+                });
+
+                // Spreading deep roots
+                addBranch(cx, height * 0.72, 140 * scale, Math.PI / 2 - 0.48, 24 * scale, 1, 4, 88.4, true);
+                addBranch(cx, height * 0.72, 145 * scale, Math.PI / 2 + 0.45, 24 * scale, 1, 4, 91.2, true);
+                addBranch(cx, height * 0.74, 120 * scale, Math.PI / 2, 20 * scale, 1, 4, 104.9, true);
+            }
+
+            function initParticles() {
+                ashParticles.length = 0;
+                doomSparks.length = 0;
+                deadThreads.length = 0;
+                debrisShards.length = 0;
+
+                for (let i = 0; i < 140; i++) {
+                    ashParticles.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        r: Math.random() * 2.4 + 0.5,
+                        vx: (Math.random() - 0.5) * 0.4,
+                        vy: -(Math.random() * 0.65 + 0.15),
+                        alpha: Math.random() * 0.55 + 0.18,
+                        wobble: Math.random() * Math.PI * 2,
+                        type: Math.random() > 0.84 ? 'emerald' : (Math.random() > 0.78 ? 'gold' : 'ash')
+                    });
+                }
+
+                for (let i = 0; i < 45; i++) {
+                    doomSparks.push({
+                        x: width * 0.5 + (Math.random() - 0.5) * width * 0.48,
+                        y: height * 0.62 + (Math.random() - 0.5) * height * 0.42,
+                        vx: (Math.random() - 0.5) * 1.2,
+                        vy: -(Math.random() * 1.6 + 0.4),
+                        life: Math.random(),
+                        maxLife: 0.6 + Math.random() * 0.8,
+                        size: Math.random() * 2.4 + 1
+                    });
+                }
+
+                for (let i = 0; i < 24; i++) {
+                    deadThreads.push({
+                        x: width * 0.16 + Math.random() * width * 0.68,
+                        y: Math.random() * height,
+                        len: 50 + Math.random() * 110,
+                        speed: 0.3 + Math.random() * 0.5,
+                        phase: Math.random() * Math.PI * 2,
+                        alpha: 0.1 + Math.random() * 0.18,
+                        isGold: Math.random() > 0.55
+                    });
+                }
+
+                // Orbiting timeline debris shards
+                for (let i = 0; i < 18; i++) {
+                    debrisShards.push({
+                        angle: Math.random() * Math.PI * 2,
+                        radiusX: 110 + Math.random() * 220,
+                        radiusY: 45 + Math.random() * 120,
+                        speed: (0.002 + Math.random() * 0.004) * (Math.random() > 0.5 ? 1 : -1),
+                        size: 2 + Math.random() * 4.5,
+                        rot: Math.random() * Math.PI
+                    });
+                }
+            }
+
+            // Spawn jagged lightning arc across dying Yggdrasil branches
+            function spawnLightning(isCrimson) {
+                const startX = width * (0.25 + Math.random() * 0.5);
+                const startY = height * (0.1 + Math.random() * 0.35);
+                const segments = [];
+                let cx = startX;
+                let cy = startY;
+                const steps = 6 + Math.floor(Math.random() * 5);
+                for (let i = 0; i < steps; i++) {
+                    const nx = cx + (Math.random() - 0.5) * 90;
+                    const ny = cy + 25 + Math.random() * 48;
+                    segments.push({ x1: cx, y1: cy, x2: nx, y2: ny });
+                    cx = nx;
+                    cy = ny;
+                }
+                lightningBolts.push({
+                    segments,
+                    life: 1.0,
+                    isCrimson
+                });
+            }
+
+            function drawVolumetricGodRays(time) {
+                const cx = width * 0.5;
+                const cy = height * 0.61;
+                const rayCount = 6;
+                ctx.save();
+                ctx.translate(cx, cy);
+                for (let i = 0; i < rayCount; i++) {
+                    const angle = (i / rayCount) * Math.PI * 2 + time * 0.00008;
+                    ctx.save();
+                    ctx.rotate(angle);
+                    const grad = ctx.createLinearGradient(0, 0, Math.max(width, height) * 0.65, 0);
+                    const alpha = 0.035 + incursionSurge * 0.08;
+                    grad.addColorStop(0, `rgba(0, 255, 102, ${alpha})`);
+                    grad.addColorStop(1, 'rgba(0, 255, 102, 0)');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -18);
+                    ctx.lineTo(Math.max(width, height) * 0.65, -90);
+                    ctx.lineTo(Math.max(width, height) * 0.65, 90);
+                    ctx.lineTo(0, 18);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.restore();
+                }
+                ctx.restore();
+            }
+
+            function drawTree(time) {
+                const glowBoost = 1 + incursionSurge * 4;
+
+                // Core pulsing aura representing Loki's dying seat
+                const coreGrad = ctx.createRadialGradient(
+                    width * 0.5, height * 0.61, 8,
+                    width * 0.5, height * 0.61, Math.min(width, height) * 0.4
+                );
+                coreGrad.addColorStop(0, `rgba(0, 255, 102, ${Math.min(0.55, 0.16 * glowBoost)})`);
+                coreGrad.addColorStop(0.28, `rgba(184, 134, 11, ${Math.min(0.3, 0.08 * glowBoost)})`);
+                coreGrad.addColorStop(0.6, `rgba(11, 93, 43, ${Math.min(0.22, 0.06 * glowBoost)})`);
+                coreGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = coreGrad;
+                ctx.fillRect(0, 0, width, height);
+
+                // Charred obsidian branches
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                for (const seg of treeSegments) {
+                    ctx.beginPath();
+                    ctx.moveTo(seg.x1, seg.y1);
+                    ctx.quadraticCurveTo(seg.cx, seg.cy, seg.x2, seg.y2);
+
+                    const shade = 12 + seg.depth * 3;
+                    ctx.strokeStyle = `rgb(${shade}, ${shade + 5}, ${shade + 4})`;
+                    ctx.lineWidth = seg.thickness;
+                    ctx.stroke();
+
+                    if (seg.depth <= 3) {
+                        ctx.beginPath();
+                        ctx.moveTo(seg.x1 - 1, seg.y1);
+                        ctx.quadraticCurveTo(seg.cx - 1, seg.cy, seg.x2 - 1, seg.y2);
+                        ctx.strokeStyle = 'rgba(226, 232, 240, 0.09)';
+                        ctx.lineWidth = Math.max(0.8, seg.thickness * 0.16);
+                        ctx.stroke();
+                    }
+
+                    if (seg.isSnapped) {
+                        ctx.fillStyle = `rgba(0, 255, 102, ${0.2 + Math.sin(time * 0.004 + seg.seed) * 0.12})`;
+                        ctx.beginPath();
+                        ctx.arc(seg.x2, seg.y2, 2.3, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                // Glowing dying timeline veins (emerald, dying gold, crimson)
+                for (const vein of crackVeins) {
+                    const pulse = (Math.sin(time * 0.0024 + vein.phase) * 0.5 + 0.5);
+                    const flicker = Math.sin(time * 0.017 + vein.phase * 3) > 0.86 ? 1.55 : 1;
+                    const alpha = Math.min(0.98, (0.16 + pulse * 0.45) * flicker * glowBoost);
+
+                    ctx.beginPath();
+                    ctx.moveTo(vein.x1, vein.y1);
+                    ctx.quadraticCurveTo(vein.cx, vein.cy, vein.x2, vein.y2);
+
+                    if (vein.colorType === 'crimson' || (incursionSurge > 0.45 && vein.phase > 3)) {
+                        ctx.strokeStyle = `rgba(220, 38, 38, ${alpha * 0.85})`;
+                        ctx.shadowColor = 'rgba(220, 38, 38, 0.8)';
+                    } else if (vein.colorType === 'gold' && incursionSurge < 0.25) {
+                        ctx.strokeStyle = `rgba(217, 155, 38, ${alpha * 0.78})`;
+                        ctx.shadowColor = 'rgba(184, 134, 11, 0.65)';
+                    } else {
+                        ctx.strokeStyle = `rgba(0, 255, 102, ${alpha})`;
+                        ctx.shadowColor = 'rgba(0, 255, 102, 0.9)';
+                    }
+                    ctx.shadowBlur = 12 * glowBoost;
+                    ctx.lineWidth = vein.width;
+                    ctx.stroke();
+                }
+                ctx.shadowBlur = 0;
+            }
+
+            function drawParticles(time) {
+                // Orbiting debris shards
+                for (const d of debrisShards) {
+                    d.angle += d.speed * (1 + incursionSurge * 3.5);
+                    d.rot += 0.01;
+                    const x = width * 0.5 + Math.cos(d.angle) * d.radiusX;
+                    const y = height * 0.61 + Math.sin(d.angle) * d.radiusY;
+                    ctx.save();
+                    ctx.translate(x, y);
+                    ctx.rotate(d.rot);
+                    ctx.fillStyle = 'rgba(148, 163, 184, 0.35)';
+                    ctx.fillRect(-d.size / 2, -d.size / 2, d.size, d.size * 0.65);
+                    ctx.restore();
+                }
+
+                // Dead timeline threads
+                for (const t of deadThreads) {
+                    t.y -= t.speed * (1 + incursionSurge * 3.2);
+                    if (t.y + t.len < 0) {
+                        t.y = height + t.len;
+                        t.x = width * 0.14 + Math.random() * width * 0.72;
+                    }
+                    ctx.beginPath();
+                    ctx.moveTo(t.x, t.y);
+                    const sway = Math.sin(time * 0.001 + t.phase) * 20;
+                    ctx.quadraticCurveTo(t.x + sway, t.y + t.len * 0.5, t.x - sway * 0.5, t.y + t.len);
+                    ctx.strokeStyle = incursionSurge > 0.25
+                        ? `rgba(0, 255, 102, ${t.alpha * 1.9})`
+                        : (t.isGold ? `rgba(184, 134, 11, ${t.alpha})` : `rgba(148, 163, 184, ${t.alpha})`);
+                    ctx.lineWidth = 1.2;
+                    ctx.stroke();
+                }
+
+                // Ash & embers
+                for (const p of ashParticles) {
+                    p.wobble += 0.015;
+                    p.x += p.vx + Math.sin(p.wobble) * 0.3;
+                    p.y += p.vy * (1 + incursionSurge * 2.8);
+
+                    if (mouse.active) {
+                        const dx = p.x - mouse.x;
+                        const dy = p.y - mouse.y;
+                        const dist = Math.hypot(dx, dy);
+                        if (dist < 140 && dist > 1) {
+                            const force = (1 - dist / 140) * 1.6;
+                            p.x += (dx / dist) * force;
+                            p.y += (dy / dist) * force;
+                        }
+                    }
+
+                    if (p.y < -10) {
+                        p.y = height + 10;
+                        p.x = Math.random() * width;
+                    }
+                    if (p.x < -10) p.x = width + 10;
+                    if (p.x > width + 10) p.x = -10;
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    if (p.type === 'emerald') {
+                        ctx.fillStyle = `rgba(0, 255, 102, ${p.alpha})`;
+                    } else if (p.type === 'gold') {
+                        ctx.fillStyle = `rgba(217, 155, 38, ${p.alpha})`;
+                    } else {
+                        ctx.fillStyle = `rgba(190, 198, 206, ${p.alpha})`;
+                    }
+                    ctx.fill();
+                }
+
+                // Doom emerald sparks
+                for (const s of doomSparks) {
+                    s.life += 0.014 * (1 + incursionSurge * 2.2);
+                    s.x += s.vx + (Math.random() - 0.5) * 0.65;
+                    s.y += s.vy * (1 + incursionSurge * 2.4);
+
+                    if (s.life >= s.maxLife) {
+                        s.life = 0;
+                        s.x = width * 0.5 + (Math.random() - 0.5) * width * 0.36;
+                        s.y = height * 0.65 + (Math.random() - 0.5) * height * 0.32;
+                        s.vx = (Math.random() - 0.5) * 1.2;
+                        s.vy = -(Math.random() * 1.6 + 0.5);
+                    }
+
+                    const lifeRatio = 1 - s.life / s.maxLife;
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.size * lifeRatio, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(0, 255, 102, ${lifeRatio * 0.9})`;
+                    ctx.shadowColor = '#00ff66';
+                    ctx.shadowBlur = 9;
+                    ctx.fill();
+                }
+                ctx.shadowBlur = 0;
+
+                // Occasional ambient lightning
+                if (Math.random() < (incursionSurge > 0.15 ? 0.25 : 0.008)) {
+                    spawnLightning(Math.random() > 0.65);
+                }
+
+                for (let i = lightningBolts.length - 1; i >= 0; i--) {
+                    const bolt = lightningBolts[i];
+                    bolt.life -= 0.08;
+                    if (bolt.life <= 0) {
+                        lightningBolts.splice(i, 1);
+                        continue;
+                    }
+                    ctx.beginPath();
+                    for (const s of bolt.segments) {
+                        ctx.moveTo(s.x1, s.y1);
+                        ctx.lineTo(s.x2, s.y2);
+                    }
+                    ctx.strokeStyle = bolt.isCrimson
+                        ? `rgba(239, 68, 68, ${bolt.life})`
+                        : `rgba(0, 255, 102, ${bolt.life})`;
+                    ctx.shadowColor = bolt.isCrimson ? '#ef4444' : '#00ff66';
+                    ctx.shadowBlur = 16;
+                    ctx.lineWidth = 2 * bolt.life + 0.5;
+                    ctx.stroke();
+                    ctx.shadowBlur = 0;
+                }
+
+                // Ripples
+                for (let i = ripples.length - 1; i >= 0; i--) {
+                    const r = ripples[i];
+                    r.radius += r.speed;
+                    r.alpha -= 0.018;
+                    if (r.alpha <= 0) {
+                        ripples.splice(i, 1);
+                        continue;
+                    }
+                    ctx.beginPath();
+                    ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+                    ctx.strokeStyle = `rgba(0, 255, 102, ${r.alpha})`;
+                    ctx.lineWidth = r.lineWidth;
+                    ctx.stroke();
+                }
+            }
+
+            function animate(time) {
+                ctx.clearRect(0, 0, width, height);
+
+                if (incursionSurge > 0.001) {
+                    incursionSurge *= 0.96;
+                } else {
+                    incursionSurge = 0;
+                }
+
+                drawVolumetricGodRays(time);
+                drawTree(time);
+                drawParticles(time);
+
+                requestAnimationFrame(animate);
+            }
+
+            // Mouse & Touch interactions
+            function handlePointerMove(clientX, clientY) {
+                mouse.x = clientX;
+                mouse.y = clientY;
+                mouse.active = true;
+                const speed = Math.hypot(clientX - lastMouseX, clientY - lastMouseY);
+                lastMouseX = clientX;
+                lastMouseY = clientY;
+
+                if (speed > 18 && ripples.length < 10) {
+                    ripples.push({
+                        x: clientX,
+                        y: clientY,
+                        radius: 6,
+                        speed: 2.3,
+                        alpha: 0.3,
+                        lineWidth: 1.1
+                    });
+                }
+            }
+
+            window.addEventListener('mousemove', (e) => handlePointerMove(e.clientX, e.clientY));
+            window.addEventListener('touchmove', (e) => {
+                if (e.touches && e.touches[0]) {
+                    handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: true });
+            window.addEventListener('mouseleave', () => { mouse.active = false; });
+
+            // Dossier panel interaction for multiversal nodes
+            const relicNodes = document.querySelectorAll('.relic-node');
+            let activeNode = null;
+
+            function openDossier(node) {
+                const id = node.getAttribute('data-id');
+                const data = relicData[id];
+                if (!data) return;
+
+                dossierEarth.textContent = data.earth;
+                dossierTitle.textContent = data.title;
+                dossierDesc.textContent = data.desc;
+                dossierStatus.textContent = data.status;
+
+                relicNodes.forEach(n => n.classList.remove('active'));
+                node.classList.add('active');
+                activeNode = node;
+                dossierPanel.classList.add('open');
+
+                // Subtle cinematic zoom focus toward center
+                canvas.style.transform = 'scale(1.05)';
+            }
+
+            function closeDossier() {
+                dossierPanel.classList.remove('open');
+                if (activeNode) {
+                    activeNode.classList.remove('active');
+                    activeNode = null;
+                }
+                canvas.style.transform = 'scale(1)';
+            }
+
+            relicNodes.forEach((node) => {
+                node.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (activeNode === node) {
+                        closeDossier();
+                    } else {
+                        openDossier(node);
+                    }
+                });
+            });
+
+            dossierClose.addEventListener('click', closeDossier);
+            document.addEventListener('click', (e) => {
+                if (!dossierPanel.contains(e.target)) closeDossier();
+            });
+
+            // Music widget toggle (visual state + opens YouTube Music on double/external button)
+            musicToggleBtn.addEventListener('click', () => {
+                isMusicPlaying = !isMusicPlaying;
+                if (isMusicPlaying) {
+                    eqVisualizer.classList.add('eq-playing');
+                    musicPlayIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+                } else {
+                    eqVisualizer.classList.remove('eq-playing');
+                    musicPlayIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+                }
+            });
+
+            // Web Audio API Ambient Drone
+            let audioCtx = null;
+            let droneGain = null;
+            let isAudioOn = false;
+
+            function toggleAudio() {
+                try {
+                    if (!audioCtx) {
+                        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                        audioCtx = new AudioContextClass();
+
+                        const osc1 = audioCtx.createOscillator();
+                        const osc2 = audioCtx.createOscillator();
+                        const filter = audioCtx.createBiquadFilter();
+                        droneGain = audioCtx.createGain();
+
+                        osc1.type = 'sawtooth';
+                        osc1.frequency.value = 50;
+                        osc2.type = 'triangle';
+                        osc2.frequency.value = 50.5;
+
+                        filter.type = 'lowpass';
+                        filter.frequency.value = 135;
+
+                        droneGain.gain.value = 0.0001;
+
+                        osc1.connect(filter);
+                        osc2.connect(filter);
+                        filter.connect(droneGain);
+                        droneGain.connect(audioCtx.destination);
+
+                        osc1.start();
+                        osc2.start();
+                    }
+
+                    if (audioCtx.state === 'suspended') {
+                        audioCtx.resume();
+                    }
+
+                    isAudioOn = !isAudioOn;
+                    const now = audioCtx.currentTime;
+                    droneGain.gain.cancelScheduledValues(now);
+                    droneGain.gain.setTargetAtTime(isAudioOn ? 0.16 : 0.0001, now, 0.45);
+
+                    audioLabel.textContent = isAudioOn ? 'Silenciar Pulso' : 'Pulso Ambiental';
+                    audioIcon.innerHTML = isAudioOn
+                        ? '<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>'
+                        : '<path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
+                } catch (err) {
+                    console.warn('Web Audio API not available:', err);
+                }
+            }
+
+            audioBtn.addEventListener('click', toggleAudio);
+
+            // Epic Incursion Trigger Sequence
+            function triggerIncursion() {
+                incursionSurge = 1.0;
+
+                sceneWrapper.classList.remove('shake-active');
+                void sceneWrapper.offsetWidth;
+                sceneWrapper.classList.add('shake-active');
+
+                incursionFlash.style.opacity = '0.95';
+                setTimeout(() => {
+                    incursionFlash.style.opacity = '0';
+                }, 220);
+
+                // Lightning storm burst
+                for (let i = 0; i < 6; i++) {
+                    spawnLightning(i % 2 === 0);
+                }
+
+                // Expanding shockwave ripples
+                for (let i = 0; i < 4; i++) {
+                    ripples.push({
+                        x: width * 0.5,
+                        y: height * 0.61,
+                        radius: 15 + i * 28,
+                        speed: 10 + i * 2.8,
+                        alpha: 0.85,
+                        lineWidth: 2.8
+                    });
+                }
+
+                // Sub-bass impact if audio enabled
+                if (isAudioOn && audioCtx) {
+                    const thump = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    thump.type = 'sine';
+                    thump.frequency.setValueAtTime(125, audioCtx.currentTime);
+                    thump.frequency.exponentialRampToValueAtTime(24, audioCtx.currentTime + 0.85);
+                    g.gain.setValueAtTime(0.32, audioCtx.currentTime);
+                    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.9);
+                    thump.connect(g);
+                    g.connect(audioCtx.destination);
+                    thump.start();
+                    thump.stop(audioCtx.currentTime + 0.92);
+                }
+            }
+
+            incursionBtn.addEventListener('click', triggerIncursion);
+
+            window.addEventListener('resize', resize);
+            window.onload = function() {
+                resize();
+                initParticles();
+                requestAnimationFrame(animate);
+            };
+        })();
+    </script>
+</body>
+</html>
